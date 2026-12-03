@@ -26,55 +26,30 @@ public class main {
     }
     public static void load() {
         try {
-            Scanner fileScanner = new Scanner(new File("save.txt"));
-            while (fileScanner.hasNextLine()) {
-                String line = fileScanner.nextLine();
-                String[] parts = line.split(",");
-                if (parts.length != 6) {
-                    System.out.println("Skipping malformed line: " + line);
-                    continue;
+            FileReader reader = new FileReader("save.json");
+            JsonArray array = JsonParser.parseReader(reader).getAsJsonArray();
+            reader.close();
+            combatants = new ArrayList<Combatant>();
+            for (JsonElement element : array) {
+                if (element.isJsonNull()) continue;
+                JsonObject obj = element.getAsJsonObject();
+                String charClass = obj.get("cname").getAsString();
+                if (charClass.equals("Rogue")) {
+                    combatants.add(gson.fromJson(obj, Rogue.class));
+                } else if (charClass.equals("Necromancer")) {
+                    combatants.add(gson.fromJson(obj, Necromancer.class));
+                } else if (charClass.equals("Battlemage")) {
+                    combatants.add(gson.fromJson(obj, Battlemage.class));
+                } else if (charClass.equals("Gunslinger")) {
+                    combatants.add(gson.fromJson(obj, Gunslinger.class));
+                } else if (charClass.equals("Chef")) {
+                    combatants.add(gson.fromJson(obj, Chef.class));
                 }
-
-                String type = parts[0];
-                String name = parts[1];
-                int hp;
-                int defense;
-                int strength;
-                int intel;
-                try {
-                    hp = Integer.parseInt(parts[2]);
-                    defense = Integer.parseInt(parts[3]);
-                    strength = Integer.parseInt(parts[4]);
-                    intel = Integer.parseInt(parts[5]);
-                } catch (NumberFormatException e) {
-                    System.out.println("Save file malformed");
-                    continue;
-                }
-                if (type.equals("Rogue")) {
-                    combatants.add(new Rogue(name,hp,defense,strength,intel));
-                } else if (type.equals("Battlemage")) {
-                    combatants.add(new Battlemage(name,hp,defense,strength,intel));
-                } else if (type.equals("Necromancer")) {
-                    combatants.add(new Necromancer(name,hp,defense,strength,intel));
-                } else if (type.equals("Gunslinger")) {
-                    combatants.add(new Gunslinger(name,hp,defense,strength,intel));
-                } else if (type.equals("Chef")) {
-                    combatants.add(new Chef(name,hp,defense,strength,intel));
-                } else {
-                    System.out.println("Skipping malformed line: " + line);
-                    continue;
-                }
-                System.out.println(name + " added");
             }
-            fileScanner.close();
-            if (combatants.isEmpty()) {
-                System.out.println("No characters could be loaded");
-            } else {
-                System.out.println("Save loaded!");
-            }
-
         } catch (FileNotFoundException e) {
             System.out.println("Save file not detected.");
+        } catch (IOException e) {
+            System.out.println("Could not load party: " + e.getMessage());
         }
     }
     public static void addCharacter(Combatant c) {

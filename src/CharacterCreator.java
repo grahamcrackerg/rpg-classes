@@ -93,7 +93,7 @@ public class CharacterCreator extends JFrame {
         panel.add(Box.createVerticalStrut(5));
         panel.add(listButton);
         panel.add(Box.createVerticalStrut(5));
-        if (Files.exists(Path.of("save.txt"))) {
+        if (Files.exists(Path.of("save.json"))) {
             panel.add(loadButton);
             panel.add(Box.createVerticalStrut(5));
         }
@@ -291,7 +291,7 @@ public class CharacterCreator extends JFrame {
     private void showCharacterList() {
         listModel.clear();
         for (Combatant c : main.combatants) {
-            //listModel.addElement(c.toCsv());   // quick version; see note below
+            listModel.addElement(c.toString());   // quick version; see note below
         }
         cl.show(mainPanel, "Character List");
     }
